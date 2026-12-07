@@ -8,6 +8,10 @@ local GENERAL_VELOCITY = 500
 local BALL = { x = 0, y = 0, side = 30, direction_x = 1, direction_y = 1 }
 local PONTUATION = 0
 
+function love.load()
+	utils.randomize_ball_start(BALL)
+end
+
 function love.draw()
 	love.graphics.rectangle("fill", BASE_POSITION.x, BASE_POSITION.y, BASE_WIDTH, BASE_HEIGHT)
 	love.graphics.rectangle("fill", BALL.x, BALL.y, BALL.side, BALL.side)
@@ -15,21 +19,25 @@ function love.draw()
 end
 
 function love.update(dt)
-	count = counter.count(BALL, BASE_POSITION)
-	if count > PONTUATION then
-		GENERAL_VELOCITY = GENERAL_VELOCITY + 50
-		PONTUATION = count
-		print(count, PONTUATION)
-	end
-
-	PONTUATION = counter.is_dead(BALL)
 	local bounce_ball_dto = {
 		ball = BALL,
 		general_velocity = GENERAL_VELOCITY,
 		base = BASE_POSITION,
 		dt = dt,
 	}
-	utils.make_ball_bounce(bounce_ball_dto)
+	local hit_base = utils.make_ball_bounce(bounce_ball_dto)
+
+	local count = counter.count(hit_base)
+	if count > PONTUATION then
+		GENERAL_VELOCITY = GENERAL_VELOCITY + 50
+		PONTUATION = count
+	end
+
+	local previous = PONTUATION
+	PONTUATION = counter.is_dead(BALL)
+	if previous > 0 and PONTUATION == 0 then
+		GENERAL_VELOCITY = 500
+	end
 
 	local move_base_dto = {
 		base = BASE_POSITION,
