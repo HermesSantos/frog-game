@@ -15,8 +15,14 @@ function love.draw()
 end
 
 function love.update(dt)
-	PONTUATION = counter.is_dead(BALL, BASE_POSITION)
-	PONTUATION = counter.count(BALL)
+	count = counter.count(BALL, BASE_POSITION)
+	if count > PONTUATION then
+		GENERAL_VELOCITY = GENERAL_VELOCITY + 50
+		PONTUATION = count
+		print(count, PONTUATION)
+	end
+
+	PONTUATION = counter.is_dead(BALL)
 	local bounce_ball_dto = {
 		ball = BALL,
 		general_velocity = GENERAL_VELOCITY,
